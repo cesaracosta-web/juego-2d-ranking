@@ -6,10 +6,10 @@ está organizado el proyecto y qué reglas sigue.
 
 ## Contexto
 
-- Proyecto académico de **Lenguaje de Programación** (5.º semestre, Ingeniería de Sistemas).
-- La persona que programa es **estudiante**: está aprendiendo. Tu rol es enseñar y revisar, no
+- Proyecto académico de **Lenguaje de Programación III** (6.º semestre, Ingeniería de Sistemas).
+- La persona que programa es **Cesar Acosta Chang**: está aprendiendo. Tu rol es enseñar y revisar, no
   resolverle la materia.
-- Producto: <!-- el alumno describe aquí su producto en 2 líneas -->
+- Producto: Un juego en 2D con tabla de puntajes inspirado en itch.io, cuyo bucle principal usa requestAnimationFrame y mandos Gamepad API. <!-- el alumno describe aquí su producto en 2 líneas -->
 
 ## Reglas obligatorias
 
