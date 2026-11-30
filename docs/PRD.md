@@ -20,16 +20,19 @@ Los jugadores que quieren probar un juego 2D rápido en el navegador suelen enco
 
 ## 2. Usuarios
 
-- **Usuario principal:** quién es, qué necesita, desde qué dispositivo entra.
-
-- Usuario principal: Jugador que entra desde el navegador de su PC o teléfono para jugar una partida 2D rápida con teclado o mando y ver su puntaje en el ranking.
-- Usuario secundario: Administrador básico que revisa o limpia registros de puntajes si hace falta.
-
-- **Usuario secundario:**
+- **Usuario principal:** jugador que entra desde el navegador de su PC o teléfono (375 px y 1280 px), quiere una partida 2D rápida con teclado, mando o pantalla táctil y quiere ver su puntaje en el ranking al terminar.
+- **Usuario secundario:** administrador básico que revisa, ordena o limpia registros de puntajes si hace falta.
 
 ## 3. Objetivo y métrica de éxito
 
-Un jugador abre el juego en el navegador, juega una partida 2D usando teclado o mando con requestAnimationFrame y ve su puntaje guardado en el ranking al terminar.
+Un jugador abre el juego en el navegador, juega una partida 2D usando teclado o mando con `requestAnimationFrame` y ve su puntaje guardado en el ranking al terminar.
+
+**Métricas de éxito del MVP:**
+
+1. El 90 % de las partidas terminadas quedan registradas en `scores` y aparecen en el ranking en menos de 1 s.
+2. La interfaz pasa las verificaciones a 375 px y 1280 px sin desbordamiento horizontal ni errores en consola.
+3. Lighthouse del clon: Accesibilidad, Buenas prácticas y SEO ≥ 90 (medido: 100/100/100).
+4. La partida mantiene una animación fluida usando `requestAnimationFrame` sin bloquear la interfaz.
 
 ## 4. Alcance del MVP
 
@@ -123,12 +126,31 @@ erDiagram
 - **`scores`**: `id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY`, `player_id integer NOT NULL REFERENCES players(id) ON DELETE CASCADE`, `game_mode_id integer NOT NULL REFERENCES game_modes(id) ON DELETE RESTRICT`, `points integer NOT NULL CHECK (points BETWEEN 0 AND 1000000)`, `duration_ms integer NOT NULL DEFAULT 0 CHECK (duration_ms >= 0)`, `input_device text NOT NULL DEFAULT 'keyboard' CHECK (input_device IN ('keyboard', 'gamepad', 'touch'))`, `created_at timestamptz NOT NULL DEFAULT now()`.
 - **`gamepad_profiles`**: `id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY`, `player_id integer NOT NULL REFERENCES players(id) ON DELETE CASCADE`, `device_name text NOT NULL CHECK (char_length(device_name) BETWEEN 1 AND 80)`, `deadzone numeric(4,2) NOT NULL DEFAULT 0.15 CHECK (deadzone >= 0 AND deadzone <= 0.50)`, `invert_axis_x boolean NOT NULL DEFAULT false`, `updated_at timestamptz NOT NULL DEFAULT now()`.
 
+**Índices iniciales previstos para la migración `002`:**
+
+| Índice | Columnas | Para qué sirve |
+| --- | --- | --- |
+| `idx_scores_mode_points` | `scores(game_mode_id, points DESC)` | Top 10 por modo de juego sin ordenar toda la tabla |
+| `idx_scores_player_created` | `scores(player_id, created_at DESC)` | Historial de partidas de un jugador |
+| `idx_gamepad_profiles_player` | `gamepad_profiles(player_id)` | Perfiles de mando de un jugador |
+
+**Explicación:** `game_mode_id` va primero porque el ranking siempre filtra por modo y luego
+ordena por puntos; crear el índice compuesto evita un `sort` completo cuando hay 10 000 registros.
+Toda consulta irá parametrizada (`$1`, `$2`) en un archivo `*.repository.ts`, sin concatenar texto del usuario.
+
 ## 9. Reto técnico distintivo
 
-El que te tocó en el catálogo y cómo piensas resolverlo.
-
-Bucle de juego con requestAnimationFrame + Gamepad API: usar requestAnimationFrame para actualizar y dibujar el juego 2D de forma ligera, y leer botones/ejes de un mando físico mediante la Gamepad API (con respaldo en teclado).
+Bucle de juego con `requestAnimationFrame` + Gamepad API: usar `requestAnimationFrame` para actualizar y dibujar el juego 2D de forma ligera, y leer botones/ejes de un mando físico mediante la Gamepad API (con respaldo en teclado y táctil). Ya hay una prueba conceptual de este bucle en `clon/game-demo.html`.
 
 ## 10. Riesgos y preguntas abiertas
 
--- Mi equipo actual (Canaima con Windows de 32 bits y 2 GB de RAM) no es compatible con Docker Desktop ni garantiza correr cómodamente Node.js 24, bases de datos locales ni cargas pesadas; necesito coordinar un equipo de 64 bits para ejecutar y probar el proyecto completo, el examen práctico y la defensa.
+- Mi equipo actual (Canaima con Windows de 32 bits y 2 GB de RAM) no es compatible con Docker Desktop ni garantiza correr cómodamente Node.js 24, bases de datos locales ni cargas pesadas; necesito coordinar un equipo de 64 bits para ejecutar y probar el proyecto completo, el examen práctico y la defensa.
+- El Sitio de referencia carga en ~12 s en este entorno y depende de `static.itch.io` y Google Analytics; por eso el clon no copia sus recursos y usa solo archivos propios.
+- Pregunta abierta: ¿el ranking debe ser global o por modo de juego? El modelo de datos ya soporta ambas opciones con `game_mode_id`.
+
+## 11. Aprobación (H0.3)
+
+Estado: **pendiente de aprobación del profesor / revisor**.
+Borrador del Issue listo en [`issue-aprobacion-prd.md`](issue-aprobacion-prd.md).
+El Issue se publicará con la cuenta `cesaracosta-web` cuando se confirme la sesión de GitHub;
+no se publicó automáticamente desde esta sesión (la CLI está autenticada como `libia25`).

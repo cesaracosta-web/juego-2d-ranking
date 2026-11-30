@@ -17,8 +17,8 @@ function launchGame() {
 
   // Montar un iframe accesible (mejora: title y allow="gamepad *" explícitos)
   const iframe = document.createElement('iframe');
-  iframe.src    = 'https://slecornu.itch.io/paper-plane'; // fuente de referencia
-  iframe.title  = 'Paper Plane — juego 2D';               // ← mejora A11y
+  iframe.src    = './game-demo.html';                     // demo propia, sin marca ajena
+  iframe.title  = 'Plane Rush — juego 2D';                // ← mejora A11y
   iframe.setAttribute('allow', 'gamepad *');              // ← Gamepad API
   iframe.style.cssText = 'width:100%;height:100%;border:none;';
   embedArea.appendChild(iframe);
@@ -26,7 +26,7 @@ function launchGame() {
   // Guardar en localStorage que el jugador lanzó el juego
   try {
     localStorage.setItem('arcaderank_last_played', JSON.stringify({
-      slug: 'paper-plane',
+      slug: 'plane-rush',
       launchedAt: new Date().toISOString(),
     }));
   } catch {

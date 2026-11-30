@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paper Plane · ArcadeRank</title>
-  <meta name="description" content="Juega Paper Plane en el navegador. Recrea el clásico minijuego de WarioWare con física 2D y competición en ranking global." />
+  <title>Plane Rush · ArcadeRank</title>
+  <meta name="description" content="Juega Plane Rush en el navegador: esquiva barreras con tu avión de papel y compite en el ranking global con teclado, mando o pantalla táctil." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -36,11 +36,11 @@
       <!-- Breadcrumb accesible: ausente en el original -->
       <nav aria-label="Ruta de navegación" style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem;">
         <ol style="display:flex;gap:.5rem;list-style:none;">
-          <li><a href="index.html" style="color:var(--primary);">Inicio</a></li>
+          <li><a href="index.html" style="color:var(--primary-link);">Inicio</a></li>
           <li aria-hidden="true">›</li>
-          <li><a href="listado.html" style="color:var(--primary);">Arcade</a></li>
+          <li><a href="listado.html" style="color:var(--primary-link);">Arcade</a></li>
           <li aria-hidden="true">›</li>
-          <li aria-current="page">Paper Plane</li>
+          <li aria-current="page">Plane Rush</li>
         </ol>
       </nav>
 
@@ -49,10 +49,10 @@
         <!-- Columna principal -->
         <div>
           <!-- Área del juego: en el original el iframe no tiene title -->
-          <div class="game-embed-area" id="game-embed" aria-label="Área del juego Paper Plane">
+          <div class="game-embed-area" id="game-embed" aria-label="Área del juego Plane Rush">
             <div class="game-canvas-placeholder" id="canvas-placeholder">
               <span class="icon" aria-hidden="true">✈️</span>
-              <p style="font-size:1.1rem;font-weight:600;">Paper Plane</p>
+              <p style="font-size:1.1rem;font-weight:600;">Plane Rush</p>
               <p style="font-size:.9rem;">Haz clic en "Jugar" para iniciar</p>
             </div>
             <div class="play-overlay" id="play-overlay">
@@ -60,18 +60,17 @@
               <button
                 class="play-btn-big"
                 id="btn-play"
-                aria-label="Iniciar Paper Plane"
+                aria-label="Iniciar Plane Rush"
                 title="Iniciar el juego"
               >▶</button>
             </div>
           </div>
 
-          <!-- Cuando el juego esté activo se monta aquí el iframe -->
-          <!-- Mejora: title explícito en el iframe para accesibilidad -->
-          <!-- <iframe title="Paper Plane — juego 2D" src="…" allow="gamepad *"></iframe> -->
+          <!-- Cuando el juego esté activo se monta aquí un iframe LOCAL con título accesible -->
+          <!-- <iframe title="Plane Rush — juego 2D" src="./game-demo.html" allow="gamepad *"></iframe> -->
 
           <div class="game-title-row">
-            <h1 class="game-main-title">Paper Plane</h1>
+            <h1 class="game-main-title">Plane Rush</h1>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
               <span class="badge badge-gamepad" style="font-size:.85rem;padding:.3rem .75rem;">🎮 Gamepad API</span>
               <span class="badge badge-free" style="font-size:.85rem;padding:.3rem .75rem;">Free</span>
@@ -79,14 +78,14 @@
           </div>
 
           <p class="detail-meta">
-            Creado por <a href="https://slecornu.itch.io" target="_blank" rel="noopener">Slecornu</a> ·
-            Motor: Godot 4.2 · Género: Arcade 2D · Plataforma: Navegador (HTML5)
+            Creado por ArcadeRank Studio ·
+            Motor: Canvas 2D · Género: Arcade 2D · Plataforma: Navegador (HTML5)
           </p>
 
           <p class="detail-desc">
-            Recrea el clásico minijuego <em>Paper Plane</em> de WarioWare. Navega un avión de papel
-            a través de una serie interminable de barreras ajustando tu posición a izquierda y derecha.
-            ¿Cuánto aguantas? Demuéstralo en el ranking global y compite con teclado o mando.
+            Navega un avión de papel a través de una serie interminable de barreras ajustando tu
+            posición a izquierda y derecha. ¿Cuánto aguantas? Demuéstralo en el ranking global
+            y compite con teclado, mando o pantalla táctil.
           </p>
 
           <!-- Controles -->
@@ -110,7 +109,7 @@
                 <span>Derecha (teclado)</span>
               </div>
               <div class="control-item" role="listitem">
-                <span class="control-key" style="color:var(--primary);">🕹️ Eje X</span>
+                <span class="control-key" style="color:var(--primary-link);">🕹️ Eje X</span>
                 <span>Joystick izquierdo / mando</span>
               </div>
               <div class="control-item" role="listitem">
@@ -125,10 +124,11 @@
           <!-- Tabla de ranking completa en la página -->
           <section aria-labelledby="ranking-full-title">
             <h2 id="ranking-full-title" style="font-family:var(--ff-heading);font-size:1.2rem;font-weight:700;margin-bottom:1rem;">
-              🏆 Ranking · Paper Plane
+              🏆 Ranking · Plane Rush
             </h2>
             <div class="sidebar-card" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:0;overflow:hidden;">
-              <table class="ranking-table" aria-label="Tabla de clasificación de Paper Plane">
+              <div class="table-scroll" role="region" aria-label="Clasificación desplazable" tabindex="0">
+              <table class="ranking-table" aria-label="Tabla de clasificación de Plane Rush">
                 <thead>
                   <tr>
                     <th scope="col">#</th>
@@ -182,6 +182,7 @@
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </section>
 
@@ -191,7 +192,7 @@
         <aside class="detail-sidebar" aria-label="Información del juego">
 
           <div class="sidebar-card">
-            <a href="#game-embed" class="btn btn-accent btn-lg" style="width:100%;justify-content:center;border-radius:10px;" id="btn-play-sidebar" aria-label="Jugar Paper Plane ahora">
+            <a href="#game-embed" class="btn btn-accent btn-lg" style="width:100%;justify-content:center;border-radius:10px;" id="btn-play-sidebar">
               ▶ Jugar ahora
             </a>
           </div>
@@ -201,11 +202,11 @@
             <dl>
               <div class="info-row">
                 <dt class="info-label">Autor</dt>
-                <dd class="info-value"><a href="https://slecornu.itch.io" target="_blank" rel="noopener" style="color:var(--primary);">Slecornu</a></dd>
+                <dd class="info-value">ArcadeRank Studio</dd>
               </div>
               <div class="info-row">
                 <dt class="info-label">Motor</dt>
-                <dd class="info-value">Godot 4.2</dd>
+                <dd class="info-value">Canvas 2D</dd>
               </div>
               <div class="info-row">
                 <dt class="info-label">Plataforma</dt>
@@ -256,8 +257,8 @@
             <div class="card-tags">
               <span class="tag">2D</span>
               <span class="tag">Arcade</span>
-              <span class="tag">Godot</span>
-              <span class="tag">WarioWare</span>
+              <span class="tag">Canvas</span>
+              <span class="tag">Plane</span>
               <span class="tag">Infinite</span>
               <span class="tag">Mobile-Friendly</span>
             </div>

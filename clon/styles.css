@@ -1,7 +1,8 @@
 /* ============================================================
    ArcadeRank · Sistema de diseño propio
    Paleta: fondo oscuro #0d0f14, superficie #1a1d2e,
-           acento violeta #6c63ff, cyan #00d2ff, texto #e8eaf6
+           violeta #5b52e6 (botones), #8b85ff (texto sobre fondo oscuro),
+           cyan #00d2ff, texto #e8eaf6
    Tipografía: Inter (Google Fonts) + system-ui de respaldo
    ============================================================ */
 
@@ -13,8 +14,9 @@
   --surface:     #1a1d2e;
   --surface-2:   #242740;
   --border:      #2e3250;
-  --primary:     #6c63ff;
-  --primary-hover:#8b85ff;
+  --primary:     #5b52e6;
+  --primary-hover:#4f46cf;
+  --primary-link:#8b85ff;
   --accent:      #00d2ff;
   --text:        #e8eaf6;
   --text-muted:  #8b8fa8;
@@ -95,7 +97,7 @@ header {
   flex-shrink: 0;
 }
 .logo svg { width: 32px; height: 32px; }
-.logo span { color: var(--primary); }
+.logo span { color: var(--primary-link); }
 
 nav {
   display: flex;
@@ -181,8 +183,8 @@ nav a:hover, nav a[aria-current="page"] {
 .hero-badge {
   display: inline-block;
   background: var(--tag-bg);
-  border: 1px solid var(--primary);
-  color: var(--primary);
+  border: 1px solid var(--primary-link);
+  color: var(--primary-link);
   padding: .3rem .9rem;
   border-radius: 999px;
   font-size: .8rem;
@@ -250,7 +252,7 @@ nav a:hover, nav a[aria-current="page"] {
   font-size: 1.4rem;
   font-weight: 700;
 }
-.section-header a { font-size: .9rem; color: var(--primary); }
+.section-header a { font-size: .9rem; color: var(--primary-link); }
 .section-header a:hover { text-decoration: underline; }
 
 /* ── Tarjetas de juego ──────────────────────────────────────── */
@@ -418,6 +420,8 @@ nav a:hover, nav a[aria-current="page"] {
   gap: 2rem;
   align-items: start;
 }
+/* Evita que una tabla ancha fuerce el ancho de la columna en móvil */
+.detail-layout > * { min-width: 0; }
 .game-embed-area {
   background: #000;
   border-radius: var(--card-radius);
@@ -481,7 +485,7 @@ nav a:hover, nav a[aria-current="page"] {
   flex: 1;
 }
 .detail-meta { margin-top: .6rem; color: var(--text-muted); font-size: .9rem; }
-.detail-meta a { color: var(--primary); }
+.detail-meta a { color: var(--primary-link); }
 .detail-meta a:hover { text-decoration: underline; }
 .detail-desc { margin-top: 1.25rem; color: var(--text-muted); line-height: 1.75; }
 .controls-section { margin-top: 1.75rem; }
@@ -544,6 +548,8 @@ nav a:hover, nav a[aria-current="page"] {
 .info-value { font-weight: 500; }
 
 /* ── Tabla de ranking ───────────────────────────────────────── */
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll:focus-visible { outline: 2px solid var(--primary-link); outline-offset: 2px; }
 .ranking-table {
   width: 100%;
   border-collapse: collapse;

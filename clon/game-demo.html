@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plane Rush · Demo jugable</title>
+  <meta name="description" content="Demo jugable de Plane Rush: esquiva barreras con teclado, mando o pantalla táctil." />
+  <style>
+    :root { color-scheme: dark; --bg:#0d0f14; --text:#e8eaf6; --primary:#5b52e6; --link:#8b85ff; --accent:#00d2ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:400 15px/1.5 system-ui,sans-serif; display:grid; place-items:center; min-height:100dvh; padding:1rem; }
+    .wrap { width:min(100%,520px); }
+    h1 { font-size:1.3rem; margin:0 0 .25rem; }
+    p { color:#b9bdd4; margin:0 0 .75rem; font-size:.9rem; }
+    canvas { width:100%; aspect-ratio:4/5; background:#151827; border:1px solid #2e3250; border-radius:12px; display:block; touch-action:none; }
+    .bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.75rem 0; }
+    output { font-weight:700; color:var(--accent); font-size:1.1rem; }
+    button { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:.6rem 1rem; font-weight:600; }
+    button:hover { background:#4f46cf; }
+    a { color:var(--link); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Plane Rush · demo</h1>
+    <p>Esquiva las barreras. Controles: A / ← , D / → , mando (eje X) o toca los lados de la pantalla.</p>
+    <div class="bar">
+      <output id="score" aria-live="polite">Puntaje: 0</output>
+      <button id="restart" type="button">Reintentar</button>
+    </div>
+    <canvas id="juego" width="480" height="600" role="img"
+      aria-label="Plane Rush: un avión de papel esquiva barreras que caen. Usa A y D o las flechas para moverte.">
+      Tu navegador no soporta Canvas. Usa teclado o mando para jugar en una versión compatible.
+    </canvas>
+    <p style="margin-top:.75rem"><a href="detalle.html">← Volver al detalle</a></p>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('juego');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const restartBtn = document.getElementById('restart');
+      const W = canvas.width, H = canvas.height;
+      const player = { x: W / 2, y: H - 70, w: 34, h: 26, speed: 6 };
+      let obstacles = [], score = 0, running = true, last = 0, spawnIn = 0;
+      const keys = new Set();
+
+      function reset() {
+        obstacles = []; score = 0; running = true; spawnIn = 0;
+        player.x = W / 2; scoreEl.textContent = 'Puntaje: 0';
+      }
+
+      function spawn() {
+        const gap = 190, wall = 70;
+        const gapX = wall + Math.random() * (W - 2 * wall - gap);
+        obstacles.push({ y: -40, gapX, gap, passed: false });
+      }
+
+      function drawPlane() {
+        ctx.fillStyle = '#e8eaf6';
+        ctx.beginPath();
+        ctx.moveTo(player.x + player.w / 2, player.y);
+        ctx.lineTo(player.x - player.w / 2, player.y + player.h);
+        ctx.lineTo(player.x + player.w / 2, player.y + player.h * .65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#00d2ff';
+        ctx.fillRect(player.x + player.w / 2 - 4, player.y + 6, 4, 8);
+      }
+
+      function frame(now) {
+        const dt = Math.min((now - last) / 16.67, 3);
+        last = now;
+        if (running) {
+          const pad = navigator.getGamepads?.()[0];
+          const axis = pad && Math.abs(pad.axes[0] ?? 0) > .15 ? pad.axes[0] : 0;
+          const dir = (keys.has('right') || axis > 0 ? 1 : 0) - (keys.has('left') || axis < 0 ? 1 : 0);
+          player.x = Math.max(8, Math.min(W - player.w - 8, player.x + dir * player.speed * dt));
+
+          spawnIn -= dt;
+          if (spawnIn <= 0) { spawn(); spawnIn = 70; }
+
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#151827';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#5b52e6';
+          for (const o of obstacles) {
+            o.y += 3.4 * dt;
+            ctx.fillRect(0, o.y, o.gapX, 22);
+            ctx.fillRect(o.gapX + o.gap, o.y, W - o.gapX - o.gap, 22);
+            if (!o.passed && o.y > player.y + player.h) {
+              o.passed = true; score++; scoreEl.textContent = 'Puntaje: ' + score;
+            }
+            const hitsBar = o.y + 22 > player.y && o.y < player.y + player.h;
+            const outsideGap = player.x + player.w < o.gapX || player.x > o.gapX + o.gap;
+            if (hitsBar && outsideGap) running = false;
+          }
+          obstacles = obstacles.filter(o => o.y < H + 30);
+          drawPlane();
+          if (!running) {
+            ctx.fillStyle = 'rgba(13,15,20,.78)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#e8eaf6';
+            ctx.font = 'bold 28px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText('Fin de la partida', W / 2, H / 2);
+            ctx.font = '16px system-ui';
+            ctx.fillText('Puntaje final: ' + score, W / 2, H / 2 + 32);
+            try {
+              localStorage.setItem('arcaderank_demo_score', JSON.stringify({ score, at: new Date().toISOString() }));
+            } catch { /* modo privado: no guardar */ }
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.add('left');
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.add('right');
+      });
+      addEventListener('keyup', e => {
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.delete('left');
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.delete('right');
+      });
+      canvas.addEventListener('pointerdown', e => {
+        const side = (e.clientX - canvas.getBoundingClientRect().left) / canvas.getBoundingClientRect().width;
+        const key = side < .5 ? 'left' : 'right';
+        keys.add(key);
+        setTimeout(() => keys.delete(key), 260);
+      });
+      restartBtn.addEventListener('click', reset);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

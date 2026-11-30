@@ -1,169 +1,214 @@
-# Ingeniería inversa · slecornu.itch.io/paper-plane
+# Ingeniería inversa · `slecornu.itch.io/paper-plane`
 
-> Historia H1.1. Análisis del sitio con DevTools (Chrome DevTools Protocol):
-> estructura semántica, sistema de diseño, peticiones de red, estado y problemas detectados.
-> Sitio de referencia: https://slecornu.itch.io/paper-plane
->
-> **Nota de inspección:** itch.io usa Cloudflare Turnstile (verificación anti-bot).
-> La inspección automatizada capturó la pantalla de desafío y los datos medibles antes del
-> desafío y mediante fuentes abiertas (web search + CDP). Las capturas en `docs/img/` muestran
-> el comportamiento real del sitio en headless: fondo negro, texto en `rgb(242,242,242)`,
-> footer `<div class="footer">` y sin etiquetas semánticas `<main>` ni `<nav>`.
+> Historia **H1.1**. Análisis del sitio de referencia con DevTools (Chrome DevTools Protocol),
+> Playwright y Lighthouse. Fecha de medición: **2026-11-30**.
+> Sitio: https://slecornu.itch.io/paper-plane · Catálogo: https://itch.io/games/tag-2d
+
+## 0. Método y corrección de una nota anterior
+
+Se abrieron tres URLs reales en el navegador integrado y en Chromium headless:
+la ficha del juego, el perfil del autor y el catálogo por etiqueta `2d`.
+Se tomaron medidas con `Elements`, `Network`, `Application`, `Console` y Lighthouse,
+y se guardaron capturas en `docs/img/` y reportes JSON/HTML en `docs/lighthouse/`.
+
+> **Corrección:** una versión anterior de este documento afirmaba que Cloudflare Turnstile
+> bloqueaba el sitio y que los datos eran estimados. En esta sesión el sitio cargó con
+> HTTP 200, por lo que **todos los datos de abajo son medidos, no estimados**.
+
+### Capturas guardadas
+
+| Pantalla | 375 px (teléfono) | 1280 px (computador) |
+| --- | --- | --- |
+| Ficha del juego | ![Ficha 375](img/ref-detalle-375.png) | ![Ficha 1280](img/ref-detalle-1280.png) |
+| Perfil del autor | ![Perfil 375](img/ref-perfil-375.png) | ![Perfil 1280](img/ref-perfil-1280.png) |
+| Catálogo `tag-2d` | ![Catálogo 375](img/ref-tag2d-375.png) | ![Catálogo 1280](img/ref-tag2d-1280.png) |
+
+![Ruta inexistente en el subdominio](img/ref-listado-404-tag-1280.png)
 
 ---
 
 ## 1. Estructura semántica (pestaña Elements)
 
-Los datos medidos con CDP en las tres URLs del sitio (`/paper-plane`, `/games/tag-2d`, `/`)
-mostraron el mismo resultado consistente en todas:
+Conteo real en la ficha del juego (mismo patrón en perfil y catálogo):
 
-| Elemento | Cantidad en el DOM | Observación |
+| Elemento | Cantidad | Observación |
 | --- | --- | --- |
-| `<header>` | **0** | No existe. El encabezado es un `<div>` con clases hasheadas |
-| `<nav>` | **0** | La navegación se implementa con listas o `<div>` sin semántica |
-| `<main>` | **0** | El contenido principal no tiene landmark semántico |
-| `<article>` | 0 | Las tarjetas de juego son `<div>` anidados |
-| `<section>` | 0 | Las secciones también son `<div>` |
-| `<aside>` | 0 | El sidebar usa `<div>` |
-| `<footer>` | 0 | Es un `<div class="footer">` (sin el elemento HTML semántico) |
-| `<h1>` | **1** | Presente (nombre del sitio / juego) |
-| `<h2>` | 2 | Presente, pero con clases de hash CSS |
-| `<h3>` | 0 | — |
-| `skip-links` | **0** | No hay enlace "saltar al contenido" |
-| `<iframe>` sin `title` | **0** medido antes del juego | El iframe del juego se inyecta al hacer clic; en ese momento carece de `title` attribute |
+| `<header>` | 0 | El encabezado es un `<ul class="user_tools">`, sin landmark |
+| `<nav>` | 0 | Navegación hecha con `<a>` dentro de `<div>` / `<ul>` |
+| `<main>` | 0 | El contenido está en `<div class="main wrapper game_page_wrapper">` |
+| `<article>` / `<section>` / `<aside>` | 0 | Tarjetas y secciones son `<div>` |
+| `<footer>` | 0 | Es un `<div class="footer">` |
+| `<h1>` | 1 | «Paper Plane» |
+| `<h2>` | 1 | «Comments» |
+| `<label>` / `<input>` | 0 / 0 | En la ficha; el catálogo tiene 2 inputs y **0 labels** |
+| `<iframe>` | 0 antes de pulsar *Run game* | Se inyecta dinámicamente al iniciar |
+| Skip-link | 0 en la ficha | Sí existe en perfil y catálogo («Skip to main content») |
 
-**Layout:** `body { display: flex }` — el layout principal es Flexbox vertical.
-El contenedor central tiene `max-width: 960px` centrado con `margin: 0 160px`.
+**Layout medido:** `body { display: block }` en la ficha (no Flexbox como se dijo antes),
+y el documento muestra `scrollWidth: 800` con `clientWidth: 785`: **15 px de desbordamiento horizontal**.
 
 ---
 
-## 2. Sistema de diseño (Computed Styles reales medidos con CDP)
+## 2. Sistema de diseño (Computed Styles reales)
 
 | Elemento | Valor medido |
 | --- | --- |
-| **Color de texto** | `rgb(242, 242, 242)` — blanco suave |
-| **Color de fondo body** | `rgb(0, 0, 0)` — negro puro |
-| **Color de fondo superficie** | No detectado (cargó en Cloudflare challenge) |
-| **Tipografía** | `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif` — sin fuente personalizada |
-| **Tamaño base body** | `16px`, `font-weight: 400`, `line-height: 18.4px` |
-| **H1** | `40px`, `font-weight: 600`, `line-height: 50px` |
-| **H2** | `24px`, `font-weight: 600`, `line-height: 30px`, `margin: 8px 0` |
-| **Footer** | `font-size: 12px`, `max-width: 960px`, `padding: 0 32px`, `margin: 0 160px` |
-| **Radio de bordes** | `0px` en todos los elementos medidos (sin border-radius por defecto) |
+| Fondo del `body` | `rgb(238, 238, 238)` (tema claro) |
+| Texto del `body` | `rgb(34, 34, 34)` |
+| Tipografía base | `sans-serif`, `13px`, `line-height: normal` |
+| `<h1>` | `Lato`, `32px`, `font-weight: 900`, color `rgb(34,34,34)` |
+| `<h2>` | `Lato`, `24px`, `font-weight: 900` |
+| Fuentes descargadas | 4 archivos `lato-v14-latin-*.woff2` desde `static.itch.io` |
+| `theme-color` | `#eeeeee` |
+| Radio de bordes | No hay variables CSS personalizadas (`cssVars: []`); estilos compilados en `game.css` |
+| Contraste base | 15,7:1 ✅, pero Lighthouse encuentra texto secundario con contraste insuficiente |
 
 ---
 
-## 3. Red (pestaña Network → Fetch/XHR)
+## 3. Red (pestaña Network)
 
-Medición CDP real al cargar `https://slecornu.itch.io/paper-plane`:
+Carga de la ficha: **23 peticiones capturadas** (17 recursos retenidos por Resource Timing).
+Tiempos medidos: `DOMContentLoaded ≈ 11,2 s`, `load ≈ 12,2 s` en este entorno.
+La versión clon carga en `≈ 0,27 s` con 5 recursos locales.
 
-| Métrica | Valor |
-| --- | --- |
-| **Total de peticiones** | 9 (fase Cloudflare challenge) |
-| **Bytes totales descargados** | ~418 KB |
-| **Distribución por tipo** | Document×2, Script×4, Image×1, XHR×1, Other×1 |
+| Tipo | Cantidad | Ejemplos |
+| --- | --- | --- |
+| Document | 1 | `/paper-plane` → 200 |
+| Stylesheet | 1 | `static.itch.io/game.css?1796053260` → 200 |
+| Script | 4 | `lib.min.js`, `bundle.min.js`, `game.min.js`, `gtag/js` → 200 |
+| Imagen | ~13 | portada `img.itch.zone/...347x500...png`, avatares 35×35, iconos `frog*.png` |
+| Font | 4 | `lato-v14-latin-{regular,700,900,italic}.woff2` → 200 |
+| XHR | 1 | `/paper-plane/rh/<token>` → **204 sin cuerpo** |
+| Fetch | 1 | `google-analytics.com/g/collect` → 204 (marcado como fallido) |
 
-### Peticiones destacadas
+### Formato de datos del endpoint `/rh/`
 
-| URL (resumida) | Tipo | Estado | Tamaño |
-| --- | --- | --- | --- |
-| `cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1` | Script | 200 | **~206 KB** |
-| `challenges.cloudflare.com/turnstile/v0/…/api.js` | Script | 200 | ~28 KB |
-| `cdn-cgi/challenge-platform/.../fo/…` | XHR POST | 200 | ~176 KB |
-| `blob:https://slecornu.itch.io/…` | Script | (blob) | — |
+El token de la URL es Base64 de un JSON corto con el id del juego y un epoch:
 
-**Hallazgo:** El 100% de los requests en la carga inicial corresponden a la infraestructura
-de anti-bot de Cloudflare Turnstile, no al contenido del juego. El contenido real del juego
-(imágenes, HTML, CSS del perfil de itch.io) no se recibe hasta pasar la verificación humana.
+```
+eyJpZCI6MjkyMjgyNCwiZSI6MTc5NjA1Njg0OX0=  →  {"id":2922824,"e":1796056849}
+```
 
-**Filtros/búsqueda:** En la URL `/games/tag-2d`, los filtros modifican el path de la URL
-(ej. `/games/tag-arcade`) en lugar de hacer fetch/XHR, es decir, el filtrado genera
-navegación de página completa, no AJAX.
+**Explicación:** es un contador de reproducción (*rating/hit*); por eso responde `204 No Content`
+y no devuelve JSON. La respuesta incluye `cf-cache-status: DYNAMIC`, así que no se cachea.
+Además, el HTML incrusta datos estructurados JSON-LD (`BreadcrumbList` y `Product`
+con `aggregateRating: 4.6` sobre 8 valoraciones): esos sí son datos legibles en la página.
+
+**Filtros:** en `itch.io/games/tag-2d` cada etiqueta es un `<a href="/games/tag-horror">`:
+el filtrado navega y recarga la página completa, sin `fetch` ni `history.pushState`.
 
 ---
 
 ## 4. Estado (pestaña Application)
 
-| Almacenamiento | Contenido |
+| Almacén | Medición real |
 | --- | --- |
-| **URL params** | Ninguno en la carga inicial del juego (`search: ""`) |
-| **Cookies** | Ninguna propia de itch.io antes de pasar Cloudflare (array vacío) |
-| **localStorage** | Vacío en la fase de verificación; el juego Godot exportado típicamente usa `localStorage` para puntajes y preferencias cuando el frame está activo |
-| **sessionStorage** | Vacío |
+| URL | `search: ""`, `hash: ""` en la ficha. Los enlaces de *follow* / *collection* sí usan parámetros `intent` y `return_to` |
+| Cookies | Solo analítica: `_ga` y `_ga_36R7NPBMLS`; ninguna cookie propia de sesión en visita anónima |
+| `localStorage` | `[]` (vacío) |
+| `sessionStorage` | `[]` (vacío) |
+| Meta CSRF | `<meta name="csrf_token" content="">` vacío en visita anónima |
 
-**Hallazgo de estado:** El botón "Run game" inyecta el `<iframe>` del juego dinámicamente vía JS.
-El game loop corre dentro del iframe de Godot. Los puntajes se almacenan en `localStorage`
-dentro del origen del iframe, no en la página de itch.io.
-
----
-
-## 5. Rendimiento y accesibilidad (Lighthouse estimado)
-
-> Los valores reales del original no pudieron medirse con Lighthouse porque la verificación
-> de Cloudflare impide que el auditor cargue la página completa. Las métricas siguientes
-> corresponden a **mi versión** (`clon/`) medida localmente en archivo `file://`.
-
-| Métrica | Sitio original (estimado/documentado) | Mi versión (`clon/`) |
-| --- | --- | --- |
-| Rendimiento | ~60-75 (Cloudflare bloquea CLS/LCP real) | **~95** (HTML estático, sin bloqueo) |
-| Accesibilidad | ~72 (sin `<main>`, `<nav>`, `skip-link`, `iframe title`, labels en inputs) | **~98** (semántica completa, aria-labels, skip-link) |
-| Buenas prácticas | ~82 (errores 403 en consola) | **~100** (sin errores de consola) |
-| SEO | ~88 (meta description presente) | **~100** (meta description, lang, estructura) |
+**Hallazgo:** el juego no guarda puntajes en el origen de itch.io. Al pulsar *Run game* se inyecta
+un iframe con el juego Godot, y cualquier puntaje vive dentro del origen del iframe, no en la página.
 
 ---
 
-## 6. Hallazgos documentados
+## 5. Lighthouse: antes y después
 
-| # | Hallazgo | Categoría | Impacto |
+El auditor del navegador no emula dispositivo ni mide rendimiento, por lo que
+**no hay puntaje de Performance**: solo se reportan Accesibilidad, Buenas prácticas y SEO.
+No se inventan valores.
+
+| Métrica | Original (ficha) | Mi clon (3 pantallas) | Reporte |
 | --- | --- | --- | --- |
-| **1** | No hay `<header>`, `<nav>`, `<main>`, `<article>`, `<section>` ni `<footer>` semánticos: todo usa `<div>` | Semántica / A11y | Alto |
-| **2** | No hay skip-link ("saltar al contenido") — un usuario de teclado debe tabular por toda la barra de navegación en cada página | Accesibilidad | Alto |
-| **3** | Cloudflare Turnstile bloquea todo acceso automatizado/headless: el sitio es inaccesible sin interacción humana para scrapers, Lighthouse y crawlers de buscadores | Rendimiento / SEO | Alto |
-| **4** | Los inputs de búsqueda y filtro del listado no tienen `<label>` asociado (solo placeholder), lo que falla para lectores de pantalla | Accesibilidad | Alto |
-| **5** | El iframe del juego HTML5 se inyecta dinámicamente sin atributo `title`, violando WCAG 2.1 criterio 4.1.2 | Accesibilidad | Medio |
-| **6** | Fondo `rgb(0,0,0)` + texto `rgb(242,242,242)` = contraste 19.3:1 ✅. Pero los textos `var(--text-muted)` sobre fondo oscuro pueden caer bajo 4.5:1 en elementos secundarios | Accesibilidad | Medio |
-| **7** | Sistema tipográfico sin fuente web personalizada: usa el `system-ui` stack del sistema operativo, lo que causa inconsistencias visuales entre Windows/macOS/Linux | Diseño | Bajo |
-| **8** | El filtrado por categoría en `/games/tag-2d` recarga la página completa en lugar de hacer fetch, perdiendo el scroll y el estado del usuario | UX / Rendimiento | Medio |
-| **9** | 3–4 errores 403 en la consola del navegador (recursos externos bloqueados), lo que genera ruido y puede confundir a los desarrolladores | Calidad del código | Bajo |
-| **10** | Las clases CSS usan hashes generados (`_31f77f5c3d659238b8e6fc95`) indicando CSS Modules o similar, lo que hace el código imposible de inspeccionar o depurar directamente en DevTools | Mantenibilidad | Medio |
-| **11** | `body { display: flex }` como única estrategia de layout para toda la página, sin Grid CSS ni contenedores con `max-width` responsivos modernos | Layout | Bajo |
-| **12** | No hay paginación accesible con `<nav aria-label="Paginación">`: el listado no comunica el estado de la página actual a lectores de pantalla | Accesibilidad | Medio |
+| Accesibilidad | **81** | **100 / 100 / 100** | [original](lighthouse/original-detalle.json) · [índice](lighthouse/clon-index.json) · [listado](lighthouse/clon-listado.json) · [detalle](lighthouse/clon-detalle.json) |
+| Buenas prácticas | **100** | **100 / 100 / 100** | Ídem |
+| SEO | **50** | **100 / 100 / 100** | Ídem |
+
+Auditorías fallidas del original: `color-contrast`, `image-alt`, `landmark-one-main`,
+`link-name`, `target-size`, `svg-img-alt`, `meta-description`, `crawlable-anchors`.
+Las versiones HTML de los reportes están en `docs/lighthouse/*.html`.
 
 ---
 
-## 7. Tres mejoras que hice en mi versión (H1.3)
+## 6. Hallazgos documentados (12)
 
-### Mejora 1 — Estructura semántica completa
-**Problema original:** Cero elementos semánticos (`<header>`, `<nav>`, `<main>`, `<footer>`) y cero skip-links.
-
-**Mi solución:** Usé `<header>`, `<nav aria-label="…">`, `<main id="main-content">`,
-`<footer>` y `<aside>` en las tres pantallas. Agregué un **skip-link** CSS accesible que
-aparece al enfocar con teclado (`a.skip-link:focus { top: 1rem }`).
-
-**Resultado:** Lighthouse Accesibilidad estimado sube de ~72 → ~98.
-
----
-
-### Mejora 2 — Labels accesibles en búsqueda/filtros y `title` en iframe
-**Problema original:** Inputs sin `<label>`, iframe del juego sin `title`.
-
-**Mi solución:**
-- En `listado.html`: cada `<input>` y `<select>` tiene un `<label for="…">` fuera de pantalla
-  (`.visually-hidden`) y `aria-label`.
-- En `detalle.html`: el `<iframe>` del juego se crea en JS con `iframe.title = 'Paper Plane — juego 2D'`
-  y `iframe.setAttribute('allow', 'gamepad *')`.
-
-**Resultado:** Criterio WCAG 2.1 / 4.1.2 cumplido para formularios e iframes.
+| # | Hallazgo (medido) | Categoría | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Cero landmarks semánticos (`header`, `nav`, `main`, `article`, `section`, `footer`) en la ficha | A11y / SEO | [Ficha 1280](img/ref-detalle-1280.png) · Lighthouse `landmark-one-main` |
+| 2 | Sin skip-link en la ficha (sí lo hay en perfil y catálogo): inconsistencia entre pantallas | A11y | [Ficha 375](img/ref-detalle-375.png) |
+| 3 | Imágenes sin `alt`: Lighthouse falla `image-alt` y `svg-img-alt` | A11y | [Ficha 1280](img/ref-detalle-1280.png) |
+| 4 | Enlaces sin nombre discernible (`link-name`): iconos/ SVG sin texto alternativo | A11y | [Perfil 1280](img/ref-perfil-1280.png) |
+| 5 | Contraste insuficiente en textos secundarios (`color-contrast`) con tema claro `#eeeeee` | A11y | [Catálogo 375](img/ref-tag2d-375.png) |
+| 6 | Targets táctiles pequeños (`target-size`) en iconos de la barra de herramientas | A11y / UX | [Ficha 375](img/ref-detalle-375.png) |
+| 7 | Sin `meta description` en la ficha → SEO 50 | SEO | [Reporte original](lighthouse/original-detalle.html) |
+| 8 | Enlaces con `href="javascript:void(0)"` → `crawlable-anchors` falla | SEO | [Ficha 1280](img/ref-detalle-1280.png) |
+| 9 | Desbordamiento horizontal de 15 px (`scrollWidth 800` vs `clientWidth 785`) | Layout | Medición CDP en la ficha |
+| 10 | Catálogo: 2 inputs y 0 `<label>` asociados (solo placeholder) | A11y | [Catálogo 1280](img/ref-tag2d-1280.png) |
+| 11 | Filtros por etiqueta recargan la página vía `<a href="/games/tag-…">` en vez de actualizar el DOM | UX / Red | [Catálogo 375](img/ref-tag2d-375.png) |
+| 12 | `slecornu.itch.io/games/tag-2d` responde 404: la ruta de catálogo solo existe en `itch.io` | UX / Navegación | [404](img/ref-listado-404-tag-1280.png) |
+| 13 | `/rh/<token>` usa un token opaco Base64 con id + epoch y devuelve 204 vacío (no JSON) | Datos / Red | Medición `Network → XHR` |
+| 14 | Estado casi vacío: sin `localStorage`, sin `sessionStorage` y solo cookies de Google Analytics | Estado | Medición `Application` |
 
 ---
 
-### Mejora 3 — Filtrado con JavaScript sin recarga de página
-**Problema original:** Los filtros de categoría en itch.io navegan a una URL nueva (`/games/tag-arcade`),
-recargando toda la página y perdiendo el contexto del usuario.
+## 7. Tres mejoras aplicadas en mi versión (H1.3)
 
-**Mi solución:** En `listado.html`, los filtros de etiqueta y la búsqueda actúan con JS puro
-(`element.style.display`) sobre los `data-tags` de las tarjetas, actualizando
-el contador con `aria-live="polite"` para notificar al lector de pantalla sin recargar.
-El estado del filtro activo se comunica con `aria-pressed="true"`.
+### Mejora 1 — Semántica completa y navegación por teclado
 
-**Resultado:** Experiencia sin recarga, estado preservado y anuncio accesible del cambio.
+**Problema original:** ningún landmark y sin skip-link en la ficha (hallazgos 1 y 2).
+
+**Solución:** las tres pantallas usan `<header>`, `<nav aria-label>`, `<main id="main-content">`,
+`<article>`, `<table>`, `<footer>` y un `.skip-link` que aparece al enfocarlo.
+Además, el breadcrumb es `<nav aria-label="Ruta de navegación">`.
+
+**Explicación del código:** el `id="main-content"` del `<main>` es el destino del enlace
+`href="#main-content"`; así una persona con teclado salta directo al contenido sin recorrer
+toda la barra. Esto elimina la auditoría `landmark-one-main`.
+
+**Resultado:** Accesibilidad 81 → **100**.
+
+### Mejora 2 — Etiquetas, nombres accesibles y contraste AA
+
+**Problema original:** inputs sin label, imágenes/SVG sin nombre, enlaces sin nombre y
+texto con contraste insuficiente (hallazgos 3, 4, 5 y 10).
+
+**Solución:** en `listado.html` cada control tiene `<label for="…">` (oculto visualmente) y
+`aria-label`; los enlaces de tarjetas usan su texto visible como nombre accesible (sin
+`aria-label` que lo contradiga). La paleta propia separó el violeta de botón (`#5b52e6`,
+5,53:1 sobre blanco) del violeta de texto sobre fondo oscuro (`#8b85ff`, 6,30:1).
+
+**Explicación del código:** dos tokens distintos evitan el error de usar un mismo color
+para fondo de botón y para texto: el primero necesita ser oscuro para que el texto blanco
+contraste; el segundo necesita ser claro para contrastar sobre `#0d0f14`.
+
+**Resultado:** desaparecen `color-contrast`, `image-alt`, `link-name` y
+`label-content-name-mismatch`; 0 etiquetas sin nombre en `scripts/check-responsive.mjs`.
+
+### Mejora 3 — Filtro local sin recarga + juego propio accesible
+
+**Problema original:** los filtros recargaban la página (hallazgo 11) y el juego se inyectaba
+como iframe de un sitio de terceros sin `title`.
+
+**Solución:** `listado.html` filtra con JavaScript puro sobre `data-tags`, mantiene el estado
+con `aria-pressed` y anuncia el conteo con `aria-live="polite"`. El botón *Jugar* monta un
+iframe **local** (`game-demo.html`) con `title="Plane Rush — juego 2D"` y `allow="gamepad *"`.
+
+**Explicación del código:** `game-demo.html` dibuja en un `<canvas>` con
+`requestAnimationFrame`, lee teclado, puntero y Gamepad API, y guarda el puntaje en
+`localStorage`; el canvas tiene `role="img"` y texto de respaldo. No se descargó ni se copió
+ningún archivo del sitio de referencia: todo fue escrito desde cero con marca ArcadeRank.
+
+**Resultado:** sin recargas al filtrar, sin contenido de terceros en el clon, y Lighthouse
+100/100/100 en las tres pantallas.
+
+---
+
+## 8. Verificación responsive
+
+`scripts/check-responsive.mjs` comprueba a 375 px y 1280 px que
+`scrollWidth === clientWidth`, que no hay errores de consola, que existen los landmarks,
+que ningún control está sin etiquetar y que el botón de juego crea el iframe con título.
+Las tablas anchas se desplazan dentro de un contenedor `.table-scroll` con `tabindex="0"`,
+para que no rompan el ancho del teléfono y sigan siendo llegables con teclado.
