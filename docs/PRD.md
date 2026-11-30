@@ -151,6 +151,5 @@ Bucle de juego con `requestAnimationFrame` + Gamepad API: usar `requestAnimation
 ## 11. Aprobación (H0.3)
 
 Estado: **pendiente de aprobación del profesor / revisor**.
-Issue de aprobación: ver el texto y el comando de publicación en
-[`issue-aprobacion-prd.md`](issue-aprobacion-prd.md), dentro del repositorio
-`cesaracosta-web/juego-2d-ranking`.
+Issue publicado por `cesaracosta-web`: [Issue #1 · Revisión y aprobación del PRD](https://github.com/cesaracosta-web/juego-2d-ranking/issues/1).
+El texto completo y el comando usado quedan en [`issue-aprobacion-prd.md`](issue-aprobacion-prd.md).

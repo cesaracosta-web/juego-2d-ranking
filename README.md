@@ -2,7 +2,7 @@
 
 > **Alumno: Cesar Acosta Chang** · Juego 2D con tabla de puntuaciones, inspirado en itch.io, con bucle controlado por `requestAnimationFrame` y soporte para mando mediante la Gamepad API.
 > Proyecto n.º 28 del catálogo · Sitio de referencia: [slecornu.itch.io/paper-plane](https://slecornu.itch.io/paper-plane) · [PRD](docs/PRD.md) · URL publicada: __
-> Sprint 1: [recreación y comparación lado a lado](clon/README.md) · [ingeniería inversa con capturas](docs/ingenieria-inversa.md)
+> Sprint 1: [recreación y comparación lado a lado](clon/README.md) · [ingeniería inversa con capturas](docs/ingenieria-inversa.md) · [Issue #1 de aprobación del PRD](https://github.com/cesaracosta-web/juego-2d-ranking/issues/1)
 
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.
 La guía completa de la actividad está en el repositorio del curso:

@@ -1,7 +1,7 @@
-# Borrador de Issue · Aprobación del PRD (H0.3)
+# Issue · Aprobación del PRD (H0.3)
 
-> **No publicado.** Cópialo tal cual al abrir el Issue con tu cuenta `cesaracosta-web`.
-> Repositorio: `cesaracosta-web/juego-2d-ranking`.
+> **Publicado:** https://github.com/cesaracosta-web/juego-2d-ranking/issues/1
+> Autor: `cesaracosta-web` · Repositorio: `cesaracosta-web/juego-2d-ranking`.
 
 ## Título sugerido
 
@@ -48,7 +48,7 @@ e índice compuesto `scores(game_mode_id, points DESC)` para el ranking.
 Etiquetas sugeridas: `sprint-0`, `documentación`, `aprobación`
 ```
 
-## Comando para publicarlo (con tu cuenta)
+## Comando usado para publicarlo
 
 ```bash
 gh issue create \
@@ -60,5 +60,5 @@ gh issue create \
   --label "aprobación"
 ```
 
-> Si las etiquetas no existen, créalas antes o quita `--label`.
-> Revisa antes con `gh auth status` que la cuenta activa sea `cesaracosta-web`.
+> Ya publicado como Issue #1 con la cuenta activa `cesaracosta-web`.
+> Si necesitas republicarlo, revisa antes con `gh auth status` que la cuenta activa sea `cesaracosta-web`.
