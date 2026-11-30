@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Plane · ArcadeRank</title>
+  <meta name="description" content="Juega Paper Plane en el navegador. Recrea el clásico minijuego de WarioWare con física 2D y competición en ranking global." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="ArcadeRank - Inicio">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="8" fill="#6c63ff"/>
+          <path d="M6 22 L16 8 L26 22 Z" fill="white" opacity=".9"/>
+          <circle cx="16" cy="20" r="3" fill="#00d2ff"/>
+        </svg>
+        Arcade<span>Rank</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="listado.html">Explorar</a>
+        <a href="index.html#ranking">Rankings</a>
+        <a href="listado.html" class="btn btn-primary nav-cta">Jugar ahora</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="container section">
+
+      <!-- Breadcrumb accesible: ausente en el original -->
+      <nav aria-label="Ruta de navegación" style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem;">
+        <ol style="display:flex;gap:.5rem;list-style:none;">
+          <li><a href="index.html" style="color:var(--primary);">Inicio</a></li>
+          <li aria-hidden="true">›</li>
+          <li><a href="listado.html" style="color:var(--primary);">Arcade</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page">Paper Plane</li>
+        </ol>
+      </nav>
+
+      <div class="detail-layout">
+
+        <!-- Columna principal -->
+        <div>
+          <!-- Área del juego: en el original el iframe no tiene title -->
+          <div class="game-embed-area" id="game-embed" aria-label="Área del juego Paper Plane">
+            <div class="game-canvas-placeholder" id="canvas-placeholder">
+              <span class="icon" aria-hidden="true">✈️</span>
+              <p style="font-size:1.1rem;font-weight:600;">Paper Plane</p>
+              <p style="font-size:.9rem;">Haz clic en "Jugar" para iniciar</p>
+            </div>
+            <div class="play-overlay" id="play-overlay">
+              <!-- Mejora: title y aria-label en el botón de play (el iframe original carecía de title) -->
+              <button
+                class="play-btn-big"
+                id="btn-play"
+                aria-label="Iniciar Paper Plane"
+                title="Iniciar el juego"
+              >▶</button>
+            </div>
+          </div>
+
+          <!-- Cuando el juego esté activo se monta aquí el iframe -->
+          <!-- Mejora: title explícito en el iframe para accesibilidad -->
+          <!-- <iframe title="Paper Plane — juego 2D" src="…" allow="gamepad *"></iframe> -->
+
+          <div class="game-title-row">
+            <h1 class="game-main-title">Paper Plane</h1>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+              <span class="badge badge-gamepad" style="font-size:.85rem;padding:.3rem .75rem;">🎮 Gamepad API</span>
+              <span class="badge badge-free" style="font-size:.85rem;padding:.3rem .75rem;">Free</span>
+            </div>
+          </div>
+
+          <p class="detail-meta">
+            Creado por <a href="https://slecornu.itch.io" target="_blank" rel="noopener">Slecornu</a> ·
+            Motor: Godot 4.2 · Género: Arcade 2D · Plataforma: Navegador (HTML5)
+          </p>
+
+          <p class="detail-desc">
+            Recrea el clásico minijuego <em>Paper Plane</em> de WarioWare. Navega un avión de papel
+            a través de una serie interminable de barreras ajustando tu posición a izquierda y derecha.
+            ¿Cuánto aguantas? Demuéstralo en el ranking global y compite con teclado o mando.
+          </p>
+
+          <!-- Controles -->
+          <section class="controls-section" aria-labelledby="controls-title">
+            <h2 id="controls-title">Controles</h2>
+            <div class="controls-grid" role="list" aria-label="Esquema de controles">
+              <div class="control-item" role="listitem">
+                <span class="control-key">←</span>
+                <span>Mover a la izquierda</span>
+              </div>
+              <div class="control-item" role="listitem">
+                <span class="control-key">→</span>
+                <span>Mover a la derecha</span>
+              </div>
+              <div class="control-item" role="listitem">
+                <span class="control-key">A</span>
+                <span>Izquierda (teclado)</span>
+              </div>
+              <div class="control-item" role="listitem">
+                <span class="control-key">D</span>
+                <span>Derecha (teclado)</span>
+              </div>
+              <div class="control-item" role="listitem">
+                <span class="control-key" style="color:var(--primary);">🕹️ Eje X</span>
+                <span>Joystick izquierdo / mando</span>
+              </div>
+              <div class="control-item" role="listitem">
+                <span class="control-key" style="color:#f97316;">📱 Táctil</span>
+                <span>Toca mitad izq. / der.</span>
+              </div>
+            </div>
+          </section>
+
+          <hr class="divider" />
+
+          <!-- Tabla de ranking completa en la página -->
+          <section aria-labelledby="ranking-full-title">
+            <h2 id="ranking-full-title" style="font-family:var(--ff-heading);font-size:1.2rem;font-weight:700;margin-bottom:1rem;">
+              🏆 Ranking · Paper Plane
+            </h2>
+            <div class="sidebar-card" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:0;overflow:hidden;">
+              <table class="ranking-table" aria-label="Tabla de clasificación de Paper Plane">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Jugador</th>
+                    <th scope="col">Puntaje</th>
+                    <th scope="col">Tiempo</th>
+                    <th scope="col">Control</th>
+                    <th scope="col">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="rank-pos gold">🥇</td>
+                    <td>AceFlyer99</td>
+                    <td class="rank-score">42 850</td>
+                    <td>4:12</td>
+                    <td>🎮</td>
+                    <td>2026-11-28</td>
+                  </tr>
+                  <tr>
+                    <td class="rank-pos silver">🥈</td>
+                    <td>PixelKing</td>
+                    <td class="rank-score">28 900</td>
+                    <td>2:51</td>
+                    <td>⌨️</td>
+                    <td>2026-11-27</td>
+                  </tr>
+                  <tr>
+                    <td class="rank-pos bronze">🥉</td>
+                    <td>SpeedAce</td>
+                    <td class="rank-score">21 200</td>
+                    <td>2:08</td>
+                    <td>🎮</td>
+                    <td>2026-11-30</td>
+                  </tr>
+                  <tr>
+                    <td class="rank-pos">4</td>
+                    <td>GliderPro</td>
+                    <td class="rank-score">16 500</td>
+                    <td>1:38</td>
+                    <td>⌨️</td>
+                    <td>2026-11-29</td>
+                  </tr>
+                  <tr>
+                    <td class="rank-pos">5</td>
+                    <td>CesarAcosta</td>
+                    <td class="rank-score">9 300</td>
+                    <td>0:55</td>
+                    <td>📱</td>
+                    <td>2026-11-30</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div><!-- /columna principal -->
+
+        <!-- Sidebar -->
+        <aside class="detail-sidebar" aria-label="Información del juego">
+
+          <div class="sidebar-card">
+            <a href="#game-embed" class="btn btn-accent btn-lg" style="width:100%;justify-content:center;border-radius:10px;" id="btn-play-sidebar" aria-label="Jugar Paper Plane ahora">
+              ▶ Jugar ahora
+            </a>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Información</h3>
+            <dl>
+              <div class="info-row">
+                <dt class="info-label">Autor</dt>
+                <dd class="info-value"><a href="https://slecornu.itch.io" target="_blank" rel="noopener" style="color:var(--primary);">Slecornu</a></dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Motor</dt>
+                <dd class="info-value">Godot 4.2</dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Plataforma</dt>
+                <dd class="info-value">Navegador (HTML5)</dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Género</dt>
+                <dd class="info-value">Arcade · 2D</dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Controles</dt>
+                <dd class="info-value">⌨️ Teclado · 🎮 Mando · 📱 Táctil</dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Partidas</dt>
+                <dd class="info-value">3 241</dd>
+              </div>
+              <div class="info-row">
+                <dt class="info-label">Récord</dt>
+                <dd class="info-value" style="color:var(--accent);font-weight:700;">42 850 pts</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Modos de juego</h3>
+            <ul style="display:flex;flex-direction:column;gap:.6rem;">
+              <li>
+                <button class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:.5rem;font-size:.88rem;" aria-pressed="true">
+                  🎯 Clásico <span style="margin-left:auto;color:var(--text-muted);font-size:.78rem;">Recomendado</span>
+                </button>
+              </li>
+              <li>
+                <button class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:.5rem;font-size:.88rem;" aria-pressed="false">
+                  ♾️ Sin fin
+                </button>
+              </li>
+              <li>
+                <button class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:.5rem;font-size:.88rem;" aria-pressed="false">
+                  ⏱️ Contrarreloj
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Etiquetas</h3>
+            <div class="card-tags">
+              <span class="tag">2D</span>
+              <span class="tag">Arcade</span>
+              <span class="tag">Godot</span>
+              <span class="tag">WarioWare</span>
+              <span class="tag">Infinite</span>
+              <span class="tag">Mobile-Friendly</span>
+            </div>
+          </div>
+
+        </aside>
+
+      </div><!-- /.detail-layout -->
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 ArcadeRank · Cesar Acosta Chang · Lenguaje de Programación III</span>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+</html>
