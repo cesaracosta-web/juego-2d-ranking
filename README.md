@@ -10,6 +10,33 @@ La guía completa de la actividad está en el repositorio del curso:
 
 ---
 
+## Comparación lado a lado · Sprint 1
+
+Recreación propia (marca **ArcadeRank**) de las 3 pantallas clave del sitio de referencia,
+hecha en HTML, CSS y JavaScript puro. No se descargaron archivos del original.
+
+### Teléfono · 375 px
+
+| Pantalla | Sitio de referencia | Mi clon (ArcadeRank) |
+| --- | --- | --- |
+| Inicio / perfil | <img src="docs/img/ref-perfil-375.png" width="260" alt="Perfil original a 375 px"> | <img src="docs/img/clon-index-375.png" width="260" alt="Inicio del clon a 375 px"> |
+| Listado | <img src="docs/img/ref-tag2d-375.png" width="260" alt="Catálogo original a 375 px"> | <img src="docs/img/clon-listado-375.png" width="260" alt="Listado del clon a 375 px"> |
+| Detalle | <img src="docs/img/ref-detalle-375.png" width="260" alt="Ficha original a 375 px"> | <img src="docs/img/clon-detalle-375.png" width="260" alt="Detalle del clon a 375 px"> |
+
+### Computador · 1280 px
+
+| Pantalla | Sitio de referencia | Mi clon (ArcadeRank) |
+| --- | --- | --- |
+| Inicio / perfil | <img src="docs/img/ref-perfil-1280.png" width="420" alt="Perfil original a 1280 px"> | <img src="docs/img/clon-index-1280.png" width="420" alt="Inicio del clon a 1280 px"> |
+| Listado | <img src="docs/img/ref-tag2d-1280.png" width="420" alt="Catálogo original a 1280 px"> | <img src="docs/img/clon-listado-1280.png" width="420" alt="Listado del clon a 1280 px"> |
+| Detalle | <img src="docs/img/ref-detalle-1280.png" width="420" alt="Ficha original a 1280 px"> | <img src="docs/img/clon-detalle-1280.png" width="420" alt="Detalle del clon a 1280 px"> |
+
+Todas las capturas están en `docs/img/`. El detalle de la recreación está en
+[`clon/README.md`](clon/README.md) y el análisis completo en
+[`docs/ingenieria-inversa.md`](docs/ingenieria-inversa.md).
+
+---
+
 ## Arranque en 11 pasos
 
 Antes de empezar necesitas Git, Node.js 24, Docker Desktop, VS Code y GitHub CLI instalados.
