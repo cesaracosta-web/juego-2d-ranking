@@ -1,5 +1,9 @@
-// Modelo de la funcionalidad "users": registro básico de jugadores para asociar puntajes.
+// Modelo de la funcionalidad "users": jugadores que aparecen en la tabla de puntuaciones.
 import { z } from 'zod';
+
+/** Roles soportados por el MVP. El administrador puede limpiar puntajes. */
+export const PlayerRole = z.enum(['player', 'admin']);
+export type PlayerRole = z.infer<typeof PlayerRole>;
 
 /** Datos de entrada para crear o identificar a un jugador. */
 export const PlayerInput = z.object({
@@ -16,6 +20,6 @@ export type PlayerInput = z.infer<typeof PlayerInput>;
 export type Player = {
   id: number;
   username: string;
-  role: 'player' | 'admin';
+  role: PlayerRole;
   createdAt: string;
 };
