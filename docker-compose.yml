@@ -47,6 +47,7 @@ services:
       DATABASE_URL: postgres://app:app@db:5432/app
       PORT: "3000"
       NODE_ENV: production
+      DEBUG: "false"
     ports:
       - "3000:3000"
     depends_on:

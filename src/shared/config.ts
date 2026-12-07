@@ -9,19 +9,25 @@ export type Config = {
   isProduction: boolean;
 };
 
-function required(name: string): string {
-  const value = process.env[name];
+function required(name: string, env: NodeJS.ProcessEnv): string {
+  const value = env[name];
   if (!value) {
     throw new Error(`Falta la variable de entorno ${name}. Copia .env.example a .env y revisa sus valores.`);
   }
   return value;
 }
 
-export function loadConfig(): Config {
+/**
+ * Lee la configuración. Recibe el entorno como parámetro (por defecto process.env)
+ * para que las pruebas puedan simular desarrollo y producción sin tocar el proceso.
+ */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const isProduction = env.NODE_ENV === 'production';
   return {
-    port: Number(process.env.PORT ?? 3000),
-    databaseUrl: required('DATABASE_URL'),
-    debug: process.env.DEBUG === 'true',
-    isProduction: process.env.NODE_ENV === 'production',
+    port: Number(env.PORT ?? 3000),
+    databaseUrl: required('DATABASE_URL', env),
+    // DEBUG solo se activa fuera de producción: equivale a la compilación condicional.
+    debug: env.DEBUG === 'true' && !isProduction,
+    isProduction,
   };
 }

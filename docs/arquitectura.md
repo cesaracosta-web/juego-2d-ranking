@@ -125,4 +125,5 @@ flowchart LR
 El modelo entidad-relación completo (6 tablas y una relación muchos a muchos) está en
 [`PRD.md`](PRD.md#8-modelo-de-datos). Los endpoints, códigos HTTP y ejemplos están en
 [`api.md`](api.md). Los tipos compartidos y las reglas de TypeScript estricto están en
-[`typescript.md`](typescript.md).
+[`typescript.md`](typescript.md). La configuración por entorno, la regla de `DEBUG` y lo que Vite hace
+con el código están en [`build.md`](build.md).
