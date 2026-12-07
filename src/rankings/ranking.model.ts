@@ -25,6 +25,8 @@ export const ScoreInput = z.object({
   inputDevice: InputDevice.default('keyboard'),
 });
 export type ScoreInput = z.infer<typeof ScoreInput>;
+/** Borrador que envía el frontend antes de que Zod aplique los valores por defecto. */
+export type ScoreDraft = z.input<typeof ScoreInput>;
 
 /** Un PUT reemplaza todos los campos editables del puntaje. */
 export const ScoreUpdateInput = ScoreInput;

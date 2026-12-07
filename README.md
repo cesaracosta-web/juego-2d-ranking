@@ -76,7 +76,8 @@ Si te falta alguno, sigue el tutorial `tutoriales/01-instalacion-entorno.md` del
    ```bash
    npm run dev
    ```
-   Abre **http://localhost:5173**. Deberías ver la lista de tareas de ejemplo.
+   Abre **http://localhost:5173**. Deberías ver el dashboard de **ArcadeRank** con catálogo,
+   jugadores, ranking, modos y estado del mando. La API queda en `http://localhost:3000/api`.
 9. **Comprueba que todo está sano:**
    ```bash
    npm run check
@@ -106,7 +107,7 @@ Si algo falla, revisa la sección [Problemas frecuentes](#problemas-frecuentes).
 | `npm run test:e2e` | Pruebas en navegador real con Playwright | Antes de cerrar un sprint |
 | `npm run migrate` | Aplica las migraciones pendientes | Después de crear una migración o de hacer `git pull` |
 | `npm run db:reset` | **Borra** la base y aplica todas las migraciones | Cuando tu base local quedó desordenada |
-| `npm run seed` | Carga 10.000 registros de prueba | Después de `db:reset` |
+| `npm run seed` | Carga 10.000 puntajes de prueba, 200 jugadores, modos, etiquetas y perfiles | Después de `db:reset` |
 | `npm run bench` | Benchmark de ordenamiento (H4.3) | Sprint 4 |
 | `npm run build` | Construye el frontend para producción en `dist/` | Lo hace la CI y el despliegue |
 | `npm start` | Arranca en modo producción | Para probar el build |
@@ -116,24 +117,28 @@ La primera vez que corras `npm run test:e2e` instala el navegador: `npx playwrig
 
 ---
 
-## Qué trae la plantilla
+## Qué trae el proyecto
 
 ```
 .github/
   workflows/ci.yml          CI: lint, tipos, pruebas unitarias, integración, E2E y build
   ISSUE_TEMPLATE/           formularios para historias y errores
   pull_request_template.md  checklist y bitácora de IA de cada PR
-clon/                       Sprint 1: tu recreación en HTML, CSS y JS puro
+clon/                       Sprint 1: recreación responsive en HTML, CSS y JS puro
 db/
-  migrations/               cambios a la base, en SQL, numerados (001, 002…)
+  migrations/               cambios a la base, en SQL, numerados (001, 002, 003…)
   init/                     crea la base de pruebas la primera vez que arranca Docker
   migrate.ts                ejecutor de migraciones
-  seed.ts                   datos de prueba
-docs/                       PRD, ingeniería inversa, arquitectura, seguridad, reto, decisiones (adr/)
+  seed.ts                   carga 10.000 puntajes de prueba
+docs/                       PRD, API, ingeniería inversa, arquitectura, TypeScript, seguridad
 scripts/                    backlog del curso y el script que lo carga en GitHub
 src/                        SCREAMING ARCHITECTURE: una carpeta por funcionalidad del negocio
-  tasks/                    funcionalidad de ejemplo: modelo, SQL, rutas, cliente y pantalla
-  shared/                   lo técnico y reutilizable (config, db, logger, http-client, log)
+  rankings/                 entidad principal: modelo, SQL, rutas, cliente y pantalla del ranking
+  users/                    jugadores y roles
+  games/                    modos de juego y futuro bucle 2D
+  gamepads/                 perfiles y lectura de la Gamepad API
+  catalogs/                 catálogo estilo itch.io con etiquetas (muchos a muchos)
+  shared/                   lo técnico y reutilizable (config, db, logger, http-client, dom, log)
     structures/             TUS estructuras de datos (E3). Trae una pila resuelta de ejemplo
     algorithms/             TUS algoritmos (E4). Trae burbuja resuelto de ejemplo
   app/                      arranque: server.ts, create-app.ts y web/ (index.html, main.ts)
@@ -148,21 +153,31 @@ Dockerfile                  imagen de producción de la aplicación
 
 ### Screaming architecture
 
-La estructura de `src/` debe **gritar de qué trata tu producto**: una carpeta por funcionalidad del
-negocio (`src/sales`, `src/products`, `src/appointments`…) con todo lo suyo adentro. Nunca carpetas por
-capa técnica (`controllers`, `models`, `services`). Las reglas, un ejemplo completo y cómo agregar una
-funcionalidad están en [docs/arquitectura.md](docs/arquitectura.md). `tests/unit/architecture.test.ts`
-las comprueba en cada `npm test` y en la CI.
+La estructura de `src/` **grita de qué trata el producto**: una carpeta por funcionalidad del negocio
+(`rankings`, `users`, `games`…) con todo lo suyo adentro. Nunca carpetas por capa técnica
+(`controllers`, `models`, `services`). Las reglas y el detalle están en
+[docs/arquitectura.md](docs/arquitectura.md). `tests/unit/architecture.test.ts` las comprueba en cada
+`npm test` y en la CI.
 
-### Lo que ya funciona y lo que te toca
+### Base de datos y API
 
-| Ya viene hecho (es el ejemplo) | Te toca a ti |
+- **6 tablas** en PostgreSQL y una relación **muchos a muchos** (`game_mode_tags`). El diagrama está en
+  [docs/PRD.md](docs/PRD.md#8-modelo-de-datos) y la migración en
+  `db/migrations/002_rankings.sql`.
+- **CRUD completo de puntajes** en `src/rankings`: listar, ver, crear, editar y borrar con SQL
+  parametrizado. Endpoints y ejemplos en [docs/api.md](docs/api.md).
+- **10.000 puntajes de prueba** con `npm run seed`.
+- **Tipos compartidos** entre API y frontend en cada `*.model.ts`; ver
+  [docs/typescript.md](docs/typescript.md).
+
+### Lo que ya funciona y lo que sigue
+
+| Ya funciona | Siguiente épica |
 | --- | --- |
-| Funcionalidad de ejemplo `src/tasks` con CRUD, validación y pruebas | Crear las carpetas de las funcionalidades de tu producto (H2.1, H10.1, H10.2, H5.1) |
+| CRUD de ranking, jugadores, modos, catálogo y perfiles de mando contra PostgreSQL | Bucle 2D con `requestAnimationFrame` y físicas (E6) |
 | Pila (`Stack`) y burbuja (`bubbleSort`) resueltos | Lista enlazada, cola, tabla hash, mergesort, quicksort, búsqueda binaria (E3, E4) |
-| Cierre ordenado con SIGINT y SIGTERM | Guardar lo pendiente y cerrar tu log antes de salir (H6.1) |
+| Cierre ordenado con SIGINT y SIGTERM | Guardar lo pendiente y cerrar el log antes de salir (H6.1) |
 | Esqueleto del log de operaciones | Implementarlo con descriptores de archivo (H5.2) |
-| Migraciones, semillas, Docker, CI | Tus migraciones, tus semillas, mantener la CI en verde |
 
 Las funciones pendientes lanzan el error `Pendiente: H?.?` y sus pruebas están marcadas con `it.todo`.
 Al implementarlas, cambia `it.todo` por pruebas reales.

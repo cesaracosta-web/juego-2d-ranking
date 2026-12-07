@@ -123,4 +123,6 @@ flowchart LR
 | `src/catalogs` | Catálogo estilo itch.io con etiquetas y mejor puntaje | `tags` + `game_mode_tags` |
 
 El modelo entidad-relación completo (6 tablas y una relación muchos a muchos) está en
-[`PRD.md`](PRD.md#8-modelo-de-datos).
+[`PRD.md`](PRD.md#8-modelo-de-datos). Los endpoints, códigos HTTP y ejemplos están en
+[`api.md`](api.md). Los tipos compartidos y las reglas de TypeScript estricto están en
+[`typescript.md`](typescript.md).
