@@ -1,4 +1,4 @@
-// Modelo de la funcionalidad "games": tipos y validación Zod para sesiones y estado del juego 2D.
+// Modelo de la funcionalidad "games": modos de juego y futuro bucle 2D con requestAnimationFrame.
 import { z } from 'zod';
 
 /** Modos de juego soportados en el bucle principal con requestAnimationFrame. */
@@ -12,10 +12,13 @@ export const GameSessionInput = z.object({
 });
 export type GameSessionInput = z.infer<typeof GameSessionInput>;
 
-/** Datos de un modo de juego disponible. */
+/** Datos públicos de un modo de juego disponible. */
 export type GameMode = {
   id: number;
   code: GameModeCode;
   title: string;
   description: string;
+  author: string;
+  supportsGamepad: boolean;
+  supportsTouch: boolean;
 };
