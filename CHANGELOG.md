@@ -3,6 +3,27 @@
 Todos los cambios importantes de este proyecto. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versiones con [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.2.0] — 2026-12-07 · Sprint 2
+
+### Agregado
+
+- **H2.1** · `src/` organizado por funcionalidades (`rankings`, `users`, `games`, `gamepads`, `catalogs`); se retiró `src/tasks`.
+- **H2.2** · Configuración por entorno y `DEBUG` que solo escribe fuera de producción, con pruebas unitarias.
+- **H2.3** · Build de Vite documentado en `docs/build.md`, con el detalle de tree-shaking, minificación y assets con hash.
+- **H2.4** · Tipos y esquemas Zod compartidos en cada `*.model.ts`; `npm run typecheck` en verde y guía en `docs/typescript.md`.
+- **H5.1** · API REST con CRUD completo de puntajes, SQL parametrizado, validación Zod, pruebas de integración y E2E.
+- **H10.1** · Modelo entidad-relación de 6 tablas y una relación muchos a muchos, documentado en `docs/PRD.md`.
+- **H10.2** · Migración `002_rankings.sql` con PK, FK, `NOT NULL`, `UNIQUE`, `CHECK` e índices; `003_drop_tasks.sql` retira el ejemplo.
+- **H10.3** · Semilla reproducible con 10.000 puntajes, 200 jugadores, 3 modos, 8 etiquetas y 100 perfiles de mando.
+- **H11.3** · Revisión OWASP Top 10 en `docs/seguridad.md`; `npm audit --omit=dev` sin vulnerabilidades.
+- Dashboard de ArcadeRank con catálogo, alta de jugadores, tabla de posiciones editable, modos y estado de la Gamepad API.
+- `docs/api.md` con endpoints, códigos HTTP y ejemplos.
+- `docs/video-sprint-2.md` con el guion del video de 2 minutos.
+
+### Corregido
+
+- `body-parser` actualizado a 2.4.0 para cerrar la vulnerabilidad alta de denegación de servicio (GHSA-27r3-jxmh-p828).
+
 ## [0.0.0] — 2026-11-30 · Sprint 0
 
 ### Agregado

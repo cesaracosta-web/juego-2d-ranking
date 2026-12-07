@@ -1,6 +1,6 @@
 {
   "name": "juego-2d-ranking",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Juego 2D con tabla de puntuaciones inspirado en itch.io, bucle requestAnimationFrame y soporte Gamepad API",
   "private": true,
   "type": "module",
