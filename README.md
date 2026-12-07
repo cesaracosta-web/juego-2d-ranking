@@ -115,6 +115,14 @@ Si algo falla, revisa la sección [Problemas frecuentes](#problemas-frecuentes).
 
 La primera vez que corras `npm run test:e2e` instala el navegador: `npx playwright install chromium`.
 
+### Entorno, DEBUG y build
+
+- `.env` guarda `PORT`, `DATABASE_URL`, `TEST_DATABASE_URL`, `NODE_ENV` y `DEBUG`. Nunca se sube.
+- `DEBUG=true` solo escribe mensajes en desarrollo: en producción la regla lo desactiva aunque la
+  variable valga `true`. Está implementado en `src/shared/logger.ts` y probado en `tests/unit/`.
+- `npm run build` empaqueta el frontend con Vite: borra tipos, hace tree-shaking, minifica y genera
+  archivos con hash en `dist/web/`. El detalle está en [docs/build.md](docs/build.md).
+
 ---
 
 ## Qué trae el proyecto
