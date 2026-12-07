@@ -14,15 +14,166 @@
       <p class="tagline">
         Juega con teclado o mando, guarda tu puntaje y compite en la tabla de posiciones.
       </p>
+      <nav class="site-nav" aria-label="Secciones del producto">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#jugadores">Jugadores</a>
+        <a href="#ranking">Ranking</a>
+        <a href="#modos">Modos</a>
+        <a href="#mando">Mando</a>
+      </nav>
     </header>
 
     <main>
-      <section aria-labelledby="sprint-title">
-        <h2 id="sprint-title">Sprint 2 · Base de datos y API</h2>
+      <section id="catalogo" aria-labelledby="catalogo-title">
+        <h2 id="catalogo-title">Catálogo</h2>
+        <p class="muted">Modos disponibles con sus etiquetas y el mejor puntaje registrado.</p>
+
+        <form id="catalog-filter" class="toolbar" novalidate>
+          <label for="catalog-query">
+            Buscar
+            <input id="catalog-query" name="query" type="search" maxlength="80" placeholder="puntos, arcade…" />
+          </label>
+          <label for="catalog-tag">
+            Etiqueta
+            <select id="catalog-tag" name="tag">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label for="catalog-support">
+            Entrada
+            <select id="catalog-support" name="inputSupport">
+              <option value="all">Todas</option>
+              <option value="keyboard">Teclado</option>
+              <option value="gamepad">Mando</option>
+              <option value="touch">Táctil</option>
+            </select>
+          </label>
+          <button type="submit">Filtrar</button>
+        </form>
+        <p id="catalog-error" class="error" role="alert"></p>
+        <ul id="catalog-list" class="card-grid"></ul>
+        <p id="catalog-empty" class="muted" hidden>No hay modos que coincidan con el filtro.</p>
+      </section>
+
+      <section id="jugadores" aria-labelledby="jugadores-title">
+        <h2 id="jugadores-title">Jugadores <span id="player-count" class="count"></span></h2>
+        <p class="muted">Registra un alias para asociar tus puntajes. Solo letras, números, guion y guion bajo.</p>
+
+        <form id="player-form" novalidate>
+          <label for="player-username">Alias</label>
+          <div class="row">
+            <input
+              id="player-username"
+              name="username"
+              type="text"
+              minlength="2"
+              maxlength="30"
+              autocomplete="off"
+              required
+            />
+            <button type="submit">Agregar jugador</button>
+          </div>
+          <p id="player-error" class="error" role="alert"></p>
+        </form>
+
+        <ul id="player-list" class="chip-list" aria-label="Jugadores registrados"></ul>
+        <p id="player-empty" class="muted" hidden>Todavía no hay jugadores.</p>
+      </section>
+
+      <section id="ranking" aria-labelledby="ranking-title">
+        <h2 id="ranking-title">Ranking <span id="ranking-count" class="count"></span></h2>
         <p class="muted">
-          La estructura por funcionalidades ya está lista. La tabla de puntuaciones y su API
-          se conectan en esta misma entrega.
+          La API ordena por puntos, luego por menor duración y por fecha. Puedes crear, editar y
+          eliminar puntajes.
         </p>
+
+        <div class="toolbar">
+          <label for="ranking-mode">
+            Ver modo
+            <select id="ranking-mode">
+              <option value="">Todos los modos</option>
+            </select>
+          </label>
+        </div>
+
+        <form id="score-form" novalidate>
+          <input id="score-id" type="hidden" />
+          <div class="grid">
+            <label for="score-player">
+              Jugador
+              <select id="score-player" required></select>
+            </label>
+            <label for="score-mode">
+              Modo
+              <select id="score-mode" required></select>
+            </label>
+            <label for="score-points">
+              Puntos
+              <input id="score-points" type="number" min="0" max="1000000" step="1" required />
+            </label>
+            <label for="score-duration">
+              Duración (ms)
+              <input id="score-duration" type="number" min="0" max="86400000" step="1" value="0" />
+            </label>
+            <label for="score-device">
+              Dispositivo
+              <select id="score-device">
+                <option value="keyboard">Teclado</option>
+                <option value="gamepad">Mando</option>
+                <option value="touch">Táctil</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top: 12px">
+            <button type="submit" id="score-submit">Guardar puntaje</button>
+            <button type="button" id="score-cancel" class="secondary" hidden>Cancelar edición</button>
+          </div>
+          <p id="score-error" class="error" role="alert"></p>
+        </form>
+
+        <div class="table-scroll">
+          <table>
+            <caption>
+              Tabla de posiciones · top 50 del filtro seleccionado
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Jugador</th>
+                <th scope="col">Modo</th>
+                <th scope="col">Puntos</th>
+                <th scope="col">Duración</th>
+                <th scope="col">Dispositivo</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-body"></tbody>
+          </table>
+        </div>
+        <p id="ranking-empty" class="muted" hidden>Todavía no hay puntajes para este filtro.</p>
+      </section>
+
+      <section id="modos" aria-labelledby="modos-title">
+        <h2 id="modos-title">Modos de juego</h2>
+        <p class="muted">
+          Cada modo tiene su propio ranking. El bucle 2D con <code>requestAnimationFrame</code> se
+          conecta en la épica del juego.
+        </p>
+        <p id="game-mode-error" class="error" role="alert"></p>
+        <ul id="game-mode-list" class="card-grid"></ul>
+      </section>
+
+      <section id="mando" aria-labelledby="mando-title">
+        <h2 id="mando-title">Mando</h2>
+        <p class="muted">
+          Estado en vivo de la Gamepad API. Conecta un mando y presiona un botón; el navegador
+          entrega los ejes y botones normalizados.
+        </p>
+        <div class="gamepad-state" aria-live="polite">
+          <p id="gamepad-status">Conecta un mando y pulsa un botón…</p>
+          <p>Eje X: <output id="gamepad-axis">0.00</output></p>
+          <p>Botones pulsados: <output id="gamepad-buttons">0</output></p>
+        </div>
       </section>
     </main>
 

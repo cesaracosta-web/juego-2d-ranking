@@ -17,6 +17,8 @@ export const GamepadProfileInput = z.object({
   invertAxisX: z.boolean().default(false),
 });
 export type GamepadProfileInput = z.infer<typeof GamepadProfileInput>;
+/** Borrador que envía el frontend antes de que Zod aplique los valores por defecto. */
+export type GamepadProfileDraft = z.input<typeof GamepadProfileInput>;
 
 /** Perfil guardado en PostgreSQL y devuelto por la API. */
 export type GamepadProfile = {
