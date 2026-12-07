@@ -1,5 +1,4 @@
-// Punto de entrada del frontend. Solo arranca las pantallas de cada funcionalidad;
-// la lógica de cada una vive en su propia carpeta (src/tasks, src/sales, src/products…).
-import { startTaskView } from '../../tasks/task.view.ts';
-
-startTaskView();
+// Punto de entrada del frontend.
+// Cada funcionalidad del producto (rankings, users, catalogs, gamepads, games) tendrá
+// su propia pantalla en su carpeta. H5.1 conecta aquí la pantalla del ranking.
+document.documentElement.dataset.app = 'arcaderank';
